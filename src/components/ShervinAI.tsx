@@ -271,7 +271,7 @@ const chatTree: Record<string, ChatNode> = {
   },
   contact_email: {
     id: 'contact_email',
-    message: '✉️ paul.shervin@example.com\nI usually respond within 24 hours!',
+    message: '✉️ paulshervin77@gmail.com\nI usually respond within 24 hours!',
     options: [
       { label: 'GitHub', emoji: '🐙', nextId: 'contact_github' },
       { label: 'LinkedIn', emoji: '💼', nextId: 'contact_linkedin' },

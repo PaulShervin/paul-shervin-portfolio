@@ -10,7 +10,7 @@ import { usePortfolioData } from '@/hooks/usePortfolioData';
 export const Contact = () => {
   const { profileQuery } = usePortfolioData();
   const profile = profileQuery.data;
-  const email = profile?.socials?.email || "paul.shervin@example.com";
+  const email = profile?.socials?.email || "paulshervin77@gmail.com";
   const location = profile?.location || "Saveetha Engineering College";
 
   const [formData, setFormData] = useState({
@@ -26,16 +26,48 @@ export const Contact = () => {
     e.preventDefault();
     setIsSubmitting(true);
 
-    // Simulate form submission
-    await new Promise(resolve => setTimeout(resolve, 1500));
+    const accessKey = import.meta.env.VITE_WEB3FORMS_KEY as string | undefined;
 
-    toast({
-      title: "Message sent! 🎉",
-      description: "Thanks for reaching out. I'll get back to you soon!",
-    });
+    try {
+      if (!accessKey) {
+        // No form service configured: open the visitor's mail app with the message pre-filled
+        const body = `${formData.message}
 
-    setFormData({ name: '', email: '', subject: '', message: '' });
-    setIsSubmitting(false);
+— ${formData.name} (${formData.email})`;
+        window.location.href = `mailto:${email}?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(body)}`;
+      } else {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: accessKey,
+            name: formData.name,
+            email: formData.email,
+            subject: formData.subject,
+            message: formData.message,
+            from_name: 'Portfolio Contact Form',
+          }),
+        });
+        const result = await res.json();
+        if (!res.ok || !result.success) {
+          throw new Error(result.message || 'Request failed');
+        }
+        toast({
+          title: "Message sent! 🎉",
+          description: "Thanks for reaching out. I'll get back to you soon!",
+        });
+      }
+      setFormData({ name: '', email: '', subject: '', message: '' });
+    } catch (error) {
+      console.error('Contact form failed:', error);
+      toast({
+        title: "Couldn't send your message",
+        description: `Please try again, or email me directly at ${email}.`,
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {

@@ -9,7 +9,7 @@ export const Footer = () => {
 
   const name = profile?.name || "Paul Shervin";
   const role = profile?.role || "AI & ML Student";
-  const socials = profile?.socials || { github: '#', linkedin: '#', leetcode: '#', email: 'paul.shervin@example.com' };
+  const socials = profile?.socials || { github: '#', linkedin: '#', leetcode: '#', email: 'paulshervin77@gmail.com' };
 
   return (
     <footer className="py-12 border-t border-border/50 bg-card/50">
